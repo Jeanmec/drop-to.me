@@ -21,6 +21,8 @@ interface SocketData {
 @WebSocketGateway({
   path: '/socket.io',
   transports: ['websocket'],
+  pingInterval: 10_000,
+  pingTimeout: 10_000,
 })
 export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(SignalGateway.name);
