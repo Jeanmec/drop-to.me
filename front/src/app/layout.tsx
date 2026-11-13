@@ -3,10 +3,6 @@ import "@/styles/globals.css";
 import { type Metadata } from "next";
 import { Inter, Poppins, Plus_Jakarta_Sans } from "next/font/google";
 
-import { SocketProvider } from "@/contexts/SocketProvider";
-import { PeerProvider } from "@/contexts/PeerProvider";
-import { ConnectionProvider } from "@/contexts/ConnectionProvider";
-import { ToastProvider } from "@/contexts/ToastContext";
 import Footer from "@/components/Footer";
 import { StrictMode } from "react";
 
@@ -47,16 +43,8 @@ export default function RootLayout({
         className={`${inter.variable} ${poppins.variable} ${plusJakartaSans.variable}`}
       >
         <body>
-          <ToastProvider>
-            <PeerProvider>
-              <SocketProvider>
-                <ConnectionProvider>
-                  {children}
-                  <Footer />
-                </ConnectionProvider>
-              </SocketProvider>
-            </PeerProvider>
-          </ToastProvider>
+          {children}
+          <Footer />
         </body>
       </html>
     </StrictMode>
