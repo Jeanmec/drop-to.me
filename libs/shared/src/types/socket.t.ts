@@ -6,6 +6,7 @@ export enum SocketEvent {
   JOIN_SUCCESS = 'join-success',
   PEER_JOINED = 'peer-joined',
   PEER_LEFT = 'peer-left',
+  SIGNAL = 'signal',
   GET_STAT = 'get-stat',
   ADD_STAT = 'add-stat',
   UPDATE_STAT = 'update-stat',
@@ -24,15 +25,28 @@ export type TJoinSuccess = {
   roomCode: string | null;
 };
 
+// the server relays the signal without reading it
+export type TSignalToPeer = {
+  to: string;
+  signal: unknown;
+};
+
+type TSignalFromPeer = {
+  from: string;
+  signal: unknown;
+};
+
 export interface ServerToClientEvents {
   [SocketEvent.JOIN_SUCCESS]: (joinSuccess: TJoinSuccess) => void;
   [SocketEvent.PEER_JOINED]: (peerId: string) => void;
   [SocketEvent.PEER_LEFT]: (peerId: string) => void;
+  [SocketEvent.SIGNAL]: (signal: TSignalFromPeer) => void;
   [SocketEvent.UPDATE_STAT]: (update: TStatUpdate) => void;
 }
 
 export interface ClientToServerEvents {
   [SocketEvent.JOIN_ROOM]: (joinRoom: TJoinRoom) => void;
+  [SocketEvent.SIGNAL]: (signal: TSignalToPeer) => void;
   [SocketEvent.GET_STAT]: (
     payload: null,
     reply: (statistics: TStatistics | null) => void,

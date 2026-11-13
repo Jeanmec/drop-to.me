@@ -17,6 +17,7 @@ import {
   type ServerToClientEvents,
   type TAddStat,
   type TJoinRoom,
+  type TSignalToPeer,
   type TStatistics,
   type TStatUpdate,
 } from '@droptome/shared';
@@ -127,6 +128,34 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
     } catch (error) {
       this.logger.error(
         `handleJoinRoom failed for ${socket.id}`,
+        error instanceof Error ? error.stack : error,
+      );
+    }
+  }
+
+  @SubscribeMessage(SocketEvent.SIGNAL)
+  async handleSignal(
+    @MessageBody() data: TSignalToPeer,
+    @ConnectedSocket() socket: RoomSocket,
+  ): Promise<void> {
+    try {
+      const { roomId, peerId } = socket.data;
+      if (!roomId || !peerId || typeof data?.to !== 'string') {
+        return;
+      }
+
+      const sockets = await this.server.in(roomId).fetchSockets();
+      sockets
+        .filter((target) => target.data.peerId === data.to)
+        .forEach((target) => {
+          target.emit(SocketEvent.SIGNAL, {
+            from: peerId,
+            signal: data.signal,
+          });
+        });
+    } catch (error) {
+      this.logger.error(
+        `handleSignal failed for ${socket.id}`,
         error instanceof Error ? error.stack : error,
       );
     }
