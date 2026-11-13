@@ -1,52 +1,42 @@
 import "@/styles/globals.css";
 
-import { type Metadata } from "next";
-import { Inter, Poppins, Plus_Jakarta_Sans } from "next/font/google";
-
-import Footer from "@/components/Footer";
-import { StrictMode } from "react";
+import clsx from "clsx";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Drop to me | Peer to peer transfer",
   description:
-    "Send files online via secure peer to peer transfer. Free, unlimited size, no logs.",
+    "Transfer files via secure, encrypted transfer. Free, unlimited size, no logs.",
   keywords:
-    "peer to peer, file transfer, secure sharing, fast transfer, free, unlimited",
-  icons: [{ rel: "icon", url: "/favicon.svg" }],
+    "encrypted transfer, file transfer, secure sharing, fast transfer, free, unlimited",
 };
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+export const viewport: Viewport = {
+  themeColor: "#060b16",
+  viewportFit: "cover",
+};
+
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["600", "700", "800"],
   variable: "--font-poppins",
   display: "swap",
 });
-const plusJakartaSans = Plus_Jakarta_Sans({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+interface RootLayoutProps {
+  children: ReactNode;
+}
+
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <StrictMode>
-      <html
-        lang="en"
-        className={`${inter.variable} ${poppins.variable} ${plusJakartaSans.variable}`}
-      >
-        <body>
-          {children}
-          <Footer />
-        </body>
-      </html>
-    </StrictMode>
+    <html lang="en" className={clsx(poppins.variable, jakarta.variable)}>
+      <body>{children}</body>
+    </html>
   );
 }
