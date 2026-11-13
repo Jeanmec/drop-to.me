@@ -11,6 +11,8 @@ import {
   type TStatUpdate,
 } from '@droptome/shared';
 
+const MAX_DECLARED_FILE_SIZE = 1024 ** 4;
+
 @Injectable()
 export class StatsService {
   private readonly logger = new Logger(StatsService.name);
@@ -52,7 +54,8 @@ export class StatsService {
     if (
       fileSize === undefined ||
       !Number.isInteger(fileSize) ||
-      fileSize <= 0
+      fileSize <= 0 ||
+      fileSize > MAX_DECLARED_FILE_SIZE
     ) {
       this.logger.warn(`Invalid fileSize rejected: ${fileSize}`);
       return false;
