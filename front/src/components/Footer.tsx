@@ -1,41 +1,36 @@
-import { Icon } from "./Icons/Icon";
+import TextLink from "@/components/ui/TextLink";
+import { env } from "@/env";
 
-export default function Footer() {
-  const authorUrl = process.env.NEXT_PUBLIC_AUTHOR_GITHUB_URL;
-  const sourceUrl = process.env.NEXT_PUBLIC_GITHUB_URL;
+interface FooterProps {
+  hasTermsLink: boolean;
+}
+
+export default function Footer({ hasTermsLink }: FooterProps) {
+  const authorUrl = env.NEXT_PUBLIC_AUTHOR_GITHUB_URL;
+  const sourceUrl = env.NEXT_PUBLIC_GITHUB_URL;
 
   return (
-    <footer className="container mx-auto mb-[100px]">
-      <div className="top-0 left-0 z-[-1] h-[25px] w-full bg-gradient-to-t from-gray-800 to-black" />
-
-      <div className="flex h-full w-full flex-col items-center justify-between gap-2 border-t-[1] border-white py-4 text-white md:flex-row">
-        <span className="flex gap-1">
-          Made by
-          <span className="text-primary-blue font-bold">CLAVERIE Jean</span>
-        </span>
-        <div className="flex flex-col items-center gap-2 md:items-end md:gap-0">
+    <footer className="px-gutter text-muted pb-10 text-sm">
+      <div className="border-line mx-auto flex max-w-270 flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t pt-5.5">
+        <p className="flex flex-wrap gap-x-4.5">
+          <span>Made by CLAVERIE Jean</span>
+          <span>Free and open source</span>
+        </p>
+        <div className="-mx-2.5 flex flex-wrap gap-x-1">
           {authorUrl && (
-            <a
-              href={authorUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-1"
-            >
+            <TextLink href={authorUrl} isNewTab>
               My Github
-              <Icon.github className="group-hover:text-primary-blue inline-block transition-all duration-200" />
-            </a>
+            </TextLink>
           )}
-
           {sourceUrl && (
-            <a
-              href={sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center gap-1"
-            >
+            <TextLink href={sourceUrl} isNewTab>
               Get the source code
-              <Icon.code className="group-hover:text-primary-blue inline-block transition-all duration-200" />
-            </a>
+            </TextLink>
+          )}
+          {hasTermsLink && (
+            <TextLink href="/terms" isNewTab>
+              Terms of use
+            </TextLink>
           )}
         </div>
       </div>
