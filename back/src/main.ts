@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { Logger } from '@nestjs/common';
 import { AppModule } from './app.module';
-import { PeerService } from './peer/peer.service';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -18,9 +17,6 @@ async function bootstrap() {
     origin: corsOrigin || false,
     credentials: true,
   });
-
-  const peerService = app.get(PeerService);
-  peerService.setupPeerServer();
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
