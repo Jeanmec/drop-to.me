@@ -55,6 +55,6 @@ export interface ClientToServerEvents {
   [SocketEvent.ADD_STAT]: (addStat: TAddStat) => void;
   [SocketEvent.GET_RELAY_TOKEN]: (
     payload: null,
-    reply: (relayToken: string | null) => void,
+    reply: (relayToken: string) => void,
   ) => void;
 }
