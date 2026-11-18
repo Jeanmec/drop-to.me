@@ -1,16 +1,10 @@
 import type { ReactNode } from "react";
 import InlineLink from "@/components/ui/InlineLink";
 import { env } from "@/env";
-import { iceServerHost } from "@/utils/ice.utils";
 
-const UPDATED_ON = "18 November 2026";
+const UPDATED_ON = "19 November 2026";
 const AUTHOR_NAME = "Jean Claverie";
 const LICENSE_NAME = "MIT License";
-
-const hostListFormatter = new Intl.ListFormat("en", {
-  style: "long",
-  type: "conjunction",
-});
 
 interface TermsSectionProps {
   title: string;
@@ -25,7 +19,7 @@ interface TermsTopicProps {
 function TermsSection({ title, children }: TermsSectionProps) {
   return (
     <section className="border-line grid gap-x-10 gap-y-4 border-t pt-8 md:grid-cols-4">
-      <h2 className="font-display text-xl font-semibold leading-snug">
+      <h2 className="font-display text-xl leading-snug font-semibold">
         {title}
       </h2>
       <div className="text-body text-lead grid max-w-prose gap-4 leading-relaxed md:col-span-3">
@@ -47,16 +41,12 @@ function TermsTopic({ title, children }: TermsTopicProps) {
 export default function TermsOfUse() {
   const siteName = env.NEXT_PUBLIC_WEBSITE_NAME;
   const sourceUrl = env.NEXT_PUBLIC_GITHUB_URL;
-  const stunHosts = hostListFormatter.format(
-    env.NEXT_PUBLIC_STUN_URLS.map(iceServerHost),
-  );
-  const relayHost =
-    env.NEXT_PUBLIC_RELAY_URL && new URL(env.NEXT_PUBLIC_RELAY_URL).hostname;
+  const relayHost = new URL(env.NEXT_PUBLIC_RELAY_URL).hostname;
 
   return (
-    <article className="max-w-270 mx-auto grid gap-10 pb-20 pt-14 max-md:pb-14 max-md:pt-8">
+    <article className="mx-auto grid max-w-270 gap-10 pt-14 pb-20 max-md:pt-8 max-md:pb-14">
       <header className="grid gap-4">
-        <h1 className="font-display text-5xl font-bold leading-tight tracking-tight max-md:text-4xl">
+        <h1 className="font-display text-5xl leading-tight font-bold tracking-tight max-md:text-4xl">
           Terms of use
         </h1>
         <p className="text-muted text-label">Last updated on {UPDATED_ON}</p>
@@ -72,10 +62,8 @@ export default function TermsOfUse() {
         <p>
           {siteName} connects the devices that open it from the same network, or
           that share a room code, so they can send each other files and
-          messages.{" "}
-          {relayHost
-            ? "Files and messages travel straight from one browser to the other whenever the network allows it, and through an encrypted relay otherwise."
-            : "Files and messages travel straight from one browser to the other."}
+          messages. Files and messages travel through a relay that cannot read
+          them.
         </p>
         <p>
           It is made by {AUTHOR_NAME} and offered free of charge, with no
@@ -123,26 +111,14 @@ export default function TermsOfUse() {
             other are relayed and never stored.
           </p>
         </TermsTopic>
-        <TermsTopic
-          title={
-            relayHost
-              ? "What no server can read"
-              : "What never reaches the server"
-          }
-        >
+        <TermsTopic title="What no server can read">
+          <p>Your files and your messages.</p>
           <p>
-            Your files and your messages. They go directly between browsers over
-            WebRTC, which encrypts every connection.
+            The browsers agree on a secret key that never leaves them, encrypt
+            everything with it and send it through a relay server ({relayHost}).
+            The relay sees your IP address, how much data passes and when, but
+            it cannot read what you send and keeps none of it.
           </p>
-          {relayHost && (
-            <p>
-              When two devices cannot reach each other directly, their browsers
-              agree on a secret key that never leaves them, encrypt everything
-              with it and send it through a relay server ({relayHost}). The
-              relay sees your IP address, how much data passes and when, but it
-              cannot read what you send and keeps none of it.
-            </p>
-          )}
         </TermsTopic>
         <TermsTopic title="On your device">
           <p>
@@ -153,10 +129,9 @@ export default function TermsOfUse() {
         </TermsTopic>
         <TermsTopic title="Who sees your IP address">
           <p>
-            To find a route between devices, your browser contacts STUN servers
-            ({stunHosts}), which see your IP address
-            {relayHost && ", and so does the relay when it is used"}. The other
-            devices in your room learn it too: a direct connection needs it.
+            The server and the relay, while you are connected. Neither records
+            it. The other devices in your room do not see it: nothing goes
+            straight from one device to another.
           </p>
         </TermsTopic>
       </TermsSection>
