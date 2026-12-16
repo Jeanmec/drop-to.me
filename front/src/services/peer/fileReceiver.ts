@@ -2,6 +2,7 @@ import type {
   TFileEndMessage,
   TFileStartMessage,
 } from "@/schemas/peerMessage.schema";
+import { saveReceivedFile } from "@/services/autoDownload";
 import { sendPeerMessage } from "@/services/peer/peerChannel";
 import {
   dismissToast,
@@ -11,6 +12,7 @@ import {
   showReceivedFile,
   updateIncomingFile,
 } from "@/services/toastService";
+import { useAutoDownloadStore } from "@/stores/useAutoDownloadStore";
 import { useChatStore } from "@/stores/useChatStore";
 import { usePeersStore } from "@/stores/usePeersStore";
 import type { TPeerChannel } from "@/types/peerChannel.t";
@@ -47,7 +49,12 @@ const deliverFile = (
 ): void => {
   const fileUrl = URL.createObjectURL(data);
 
-  showReceivedFile(fileName, fileSize, fileUrl, toastId);
+  if (useAutoDownloadStore.getState().isEnabled) {
+    dismissToast(toastId);
+    saveReceivedFile(fileName, data, fileUrl);
+  } else {
+    showReceivedFile(fileName, fileSize, fileUrl, toastId);
+  }
   useChatStore.getState().addMessage({
     received: true,
     content: "",
