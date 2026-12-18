@@ -1,5 +1,6 @@
 import { UAParser } from "ua-parser-js";
 import type { TDevice } from "@/schemas/device.schema";
+import { DeviceKind } from "@/types/device.t";
 
 // the values are the names ua-parser-js reports
 enum OperatingSystem {
@@ -58,6 +59,21 @@ const describeHandheld = (
   }
 };
 
+const kindOf = (type: string | undefined): DeviceKind => {
+  switch (type) {
+    case HandheldType.MOBILE:
+      return DeviceKind.PHONE;
+    case HandheldType.TABLET:
+      return DeviceKind.TABLET;
+    default:
+      return DeviceKind.COMPUTER;
+  }
+};
+
+// "Safari on iOS"
+export const describeSoftware = ({ browser, system }: TDevice): string =>
+  [browser, system].filter(Boolean).join(" on ");
+
 export const describeDevice = (
   userAgent: string,
   maxTouchPoints: number,
@@ -70,7 +86,12 @@ export const describeDevice = (
   const isDesktopModeIpad =
     os.name === OperatingSystem.MAC_OS && maxTouchPoints > 1;
   if (isDesktopModeIpad || device.model === IPAD_MODEL) {
-    return { name: IPAD_MODEL, browser: browserName, system: IPAD_SYSTEM };
+    return {
+      name: IPAD_MODEL,
+      browser: browserName,
+      system: IPAD_SYSTEM,
+      kind: DeviceKind.TABLET,
+    };
   }
 
   return {
@@ -78,5 +99,6 @@ export const describeDevice = (
       describeHandheld(device.type, device.model) ?? describeComputer(os.name),
     browser: browserName,
     system: describeSystem(os.name),
+    kind: kindOf(device.type),
   };
 };
