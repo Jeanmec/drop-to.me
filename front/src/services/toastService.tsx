@@ -44,16 +44,23 @@ export const updateIncomingFile = (
   toastId: string,
   fileName: string,
   progress: number,
+  remainingSeconds: number | null,
 ): void => {
   toast.custom(
-    () => <ToastFileTransfer fileName={fileName} progress={progress} />,
+    () => (
+      <ToastFileTransfer
+        fileName={fileName}
+        progress={progress}
+        remainingSeconds={remainingSeconds}
+      />
+    ),
     { id: toastId, duration: Infinity, dismissible: false },
   );
 };
 
 export const showIncomingFile = (fileName: string): string => {
   const toastId = createRandomId();
-  updateIncomingFile(toastId, fileName, 0);
+  updateIncomingFile(toastId, fileName, 0, null);
   return toastId;
 };
 

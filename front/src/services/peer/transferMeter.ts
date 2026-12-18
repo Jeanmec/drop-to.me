@@ -12,14 +12,28 @@ interface ProgressSample {
 export interface TransferMeter {
   record: (bytes: number) => void;
   // null until enough of the transfer has been observed
-  bytesPerSecond: () => number | null;
+  secondsLeft: (remainingBytes: number) => number | null;
 }
 
 export const createTransferMeter = (): TransferMeter => {
   let samples: ProgressSample[] = [];
 
+  const bytesPerSecond = (): number | null => {
+    const oldest = samples.at(0);
+    const latest = samples.at(-1);
+    if (!oldest || !latest) {
+      return null;
+    }
+
+    const spanMs = latest.at - oldest.at;
+    if (spanMs < MIN_MEASURED_SPAN_MS) {
+      return null;
+    }
+    return ((latest.bytes - oldest.bytes) / spanMs) * MILLISECONDS_PER_SECOND;
+  };
+
   return {
-    // the measure starts at the first acknowledged bytes
+    // the measure starts at the first recorded bytes
     record: (bytes) => {
       const at = performance.now();
       const latest = samples.at(-1);
@@ -38,18 +52,12 @@ export const createTransferMeter = (): TransferMeter => {
       samples = [...(recent.length > 0 ? recent : [latest]), { at, bytes }];
     },
 
-    bytesPerSecond: () => {
-      const oldest = samples.at(0);
-      const latest = samples.at(-1);
-      if (!oldest || !latest) {
+    secondsLeft: (remainingBytes) => {
+      const speed = bytesPerSecond();
+      if (speed === null || speed <= 0) {
         return null;
       }
-
-      const spanMs = latest.at - oldest.at;
-      if (spanMs < MIN_MEASURED_SPAN_MS) {
-        return null;
-      }
-      return ((latest.bytes - oldest.bytes) / spanMs) * MILLISECONDS_PER_SECOND;
+      return Math.ceil(remainingBytes / speed);
     },
   };
 };

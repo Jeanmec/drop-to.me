@@ -11,4 +11,6 @@ export type TPeer = {
   device?: TDevice;
   // whole percent acknowledged by this peer; 100 only once it confirmed the complete file
   sendProgress?: number;
+  // whole percent received from this peer
+  receiveProgress?: number;
 };

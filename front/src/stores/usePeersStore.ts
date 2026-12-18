@@ -11,6 +11,7 @@ interface PeerUpdate {
   isReceiving?: boolean;
   device?: TDevice;
   sendProgress?: number;
+  receiveProgress?: number;
 }
 
 interface PeersStore {

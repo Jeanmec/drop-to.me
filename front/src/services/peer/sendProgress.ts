@@ -26,16 +26,17 @@ export const trackSendProgress = (
     let slowestRemainingSeconds = 0;
 
     for (const [peerId, sentBytes] of sentBytesByPeer) {
-      const bytesPerSecond = meters.get(peerId)?.bytesPerSecond() ?? null;
-      if (bytesPerSecond === null || bytesPerSecond <= 0) {
+      const remainingSeconds =
+        meters.get(peerId)?.secondsLeft(fileSize - sentBytes) ?? null;
+      if (remainingSeconds === null) {
         return null;
       }
       slowestRemainingSeconds = Math.max(
         slowestRemainingSeconds,
-        (fileSize - sentBytes) / bytesPerSecond,
+        remainingSeconds,
       );
     }
-    return Math.ceil(slowestRemainingSeconds);
+    return slowestRemainingSeconds;
   };
 
   return (peerId, sentBytes) => {

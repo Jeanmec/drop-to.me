@@ -5,6 +5,10 @@ import type {
 import { saveReceivedFile } from "@/services/autoDownload";
 import { sendPeerMessage } from "@/services/peer/peerChannel";
 import {
+  createTransferMeter,
+  type TransferMeter,
+} from "@/services/peer/transferMeter";
+import {
   dismissToast,
   failIncomingFile,
   notify,
@@ -27,6 +31,8 @@ interface ReceivingFile {
   chunks: ArrayBuffer[];
   blobs: Blob[];
   toastId: string;
+  meter: TransferMeter;
+  remainingSeconds: number | null;
 }
 
 // a Blob hands its bytes over to the browser, which can page them to disk
@@ -63,6 +69,7 @@ const deliverFile = (
 };
 
 const appendToReceivingFile = (
+  peerId: string,
   receivingFile: ReceivingFile,
   chunk: ArrayBuffer,
 ): void => {
@@ -70,6 +77,7 @@ const appendToReceivingFile = (
 
   receivingFile.chunks.push(chunk);
   receivingFile.receivedBytes += chunk.byteLength;
+  receivingFile.meter.record(receivingFile.receivedBytes);
   if (receivingFile.chunks.length === RECEIVED_CHUNKS_PER_BLOB) {
     receivingFile.blobs.push(new Blob(receivingFile.chunks));
     receivingFile.chunks = [];
@@ -77,7 +85,22 @@ const appendToReceivingFile = (
 
   const percent = receivedPercent(receivingFile);
   if (percent !== previousPercent) {
-    updateIncomingFile(receivingFile.toastId, receivingFile.name, percent);
+    usePeersStore.getState().updatePeer(peerId, { receiveProgress: percent });
+  }
+  const remainingSeconds = receivingFile.meter.secondsLeft(
+    receivingFile.size - receivingFile.receivedBytes,
+  );
+  if (
+    percent !== previousPercent ||
+    remainingSeconds !== receivingFile.remainingSeconds
+  ) {
+    receivingFile.remainingSeconds = remainingSeconds;
+    updateIncomingFile(
+      receivingFile.toastId,
+      receivingFile.name,
+      percent,
+      remainingSeconds,
+    );
   }
 };
 
@@ -101,8 +124,12 @@ export const receiveFileStart = (
       chunks: [],
       blobs: [],
       toastId: showIncomingFile(message.name),
+      meter: createTransferMeter(),
+      remainingSeconds: null,
     });
-    usePeersStore.getState().updatePeer(peerId, { isReceiving: true });
+    usePeersStore
+      .getState()
+      .updatePeer(peerId, { isReceiving: true, receiveProgress: 0 });
   }
 
   sendPeerMessage(channel, {
@@ -121,7 +148,7 @@ export const receiveFileBytes = (
     return;
   }
 
-  appendToReceivingFile(receivingFile, bytes);
+  appendToReceivingFile(peerId, receivingFile, bytes);
   sendPeerMessage(channel, {
     type: PeerMessageType.FILE_PROGRESS,
     fileId: receivingFile.fileId,
