@@ -20,8 +20,8 @@ const describeWaiting = (isRetry: boolean): string => {
     return "Transfer interrupted. It restarts when your peer is back.";
   }
   return usePeersStore.getState().targetPeers.length === 0
-    ? "Waiting for a peer to join..."
-    : "Waiting for the connection to your peer...";
+    ? "Waiting for a peer to join…"
+    : "Waiting for the connection to your peer…";
 };
 
 // a retry waits for a peer that came back: the link that just failed may still read as reachable
@@ -80,24 +80,27 @@ const sendWithRetries = async (file: File, run: number): Promise<void> => {
       return;
     }
     if (!isReady) {
-      notify.error("No peers available — file not sent.");
+      notify.error("No peers available, the file was not sent.");
       transfer.reset();
       return;
     }
 
     transfer.startSending(file.name);
-    const isSent = await sendFileToTargets(file, transfer.reportProgress);
+    const deliveredCount = await sendFileToTargets(
+      file,
+      transfer.reportProgress,
+    );
     if (run !== currentRun) {
       return;
     }
-    if (isSent) {
+    if (deliveredCount > 0) {
       addFileStat(file.size);
       useChatStore.getState().addMessage({
         received: false,
         content: "",
         file: { fileName: file.name, fileSize: file.size },
       });
-      transfer.finish();
+      transfer.finish(deliveredCount);
       return;
     }
   }

@@ -9,11 +9,12 @@ interface TransferStore {
   // whole percent acknowledged by the slowest peer
   progress: number;
   remainingSeconds: number | null;
+  deliveredCount: number;
   startZipping: (zippedFileCount: number) => void;
   startWaiting: (waitingMessage: string) => void;
   startSending: (fileName: string) => void;
   reportProgress: (sendProgress: TSendProgress) => void;
-  finish: () => void;
+  finish: (deliveredCount: number) => void;
   reset: () => void;
 }
 
@@ -24,6 +25,7 @@ export const useTransferStore = create<TransferStore>((set) => ({
   fileName: "",
   progress: 0,
   remainingSeconds: null,
+  deliveredCount: 0,
 
   startZipping: (zippedFileCount) =>
     set({ phase: TransferPhase.ZIPPING, zippedFileCount }),
@@ -41,7 +43,8 @@ export const useTransferStore = create<TransferStore>((set) => ({
 
   reportProgress: (sendProgress) => set(sendProgress),
 
-  finish: () => set({ phase: TransferPhase.DONE }),
+  finish: (deliveredCount) =>
+    set({ phase: TransferPhase.DONE, deliveredCount }),
 
   reset: () => set({ phase: TransferPhase.IDLE }),
 }));

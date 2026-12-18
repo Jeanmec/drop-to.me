@@ -208,15 +208,16 @@ const sendFileToPeer = async (
   }
 };
 
+// resolves to the number of peers that were sent the whole file
 export const sendFileToTargets = async (
   file: File,
   onProgress: (sendProgress: TSendProgress) => void,
-): Promise<boolean> => {
+): Promise<number> => {
   const { targetPeers, updatePeer } = usePeersStore.getState();
   const targets = targetPeers.filter((target) => target.isReachable);
 
   if (targets.length === 0) {
-    return false;
+    return 0;
   }
 
   const reportBytes = trackSendProgress(
@@ -249,13 +250,11 @@ export const sendFileToTargets = async (
 
   if (sentCount === 0) {
     notify.error("Failed sending", getTruncatedFileName(file.name).displayName);
-    return false;
-  }
-  if (failedCount > 0) {
+  } else if (failedCount > 0) {
     notify.warning(
       `Sent to ${sentCount}/${results.length} peers (${failedCount} failed)`,
     );
   }
 
-  return true;
+  return sentCount;
 };
