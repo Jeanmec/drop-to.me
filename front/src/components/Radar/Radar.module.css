@@ -1,0 +1,260 @@
+.field {
+  --hub: clamp(156px, 24svh, 212px);
+  --hub-top: 61%;
+}
+
+@media (width < 48rem) {
+  .field {
+    --hub: clamp(134px, 38vw, 148px);
+    --hub-top: calc(52.7% + 45px);
+  }
+}
+
+@media (width < 48rem) and (height < 42.5rem) {
+  .field {
+    --hub-top: calc(52.7% + 22px);
+  }
+}
+
+.rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.dimmed {
+  opacity: 0.28;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1px;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.35s;
+  animation: ring-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.lit {
+  stroke-width: 1.5px;
+}
+
+.light {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.halo,
+.sweep,
+.echo {
+  position: absolute;
+  top: var(--hub-top);
+  left: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.halo {
+  --glow: var(--color-primary);
+  width: calc(var(--hub) * 3.4);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow) 40%, transparent) 28%,
+    color-mix(in srgb, var(--glow) 20%, transparent) 42%,
+    color-mix(in srgb, var(--glow) 8%, transparent) 60%,
+    color-mix(in srgb, var(--glow) 2%, transparent) 80%,
+    transparent 100%
+  );
+  transition: opacity 0.5s;
+  animation: appear 1.1s backwards;
+}
+
+.faint {
+  opacity: 0.4;
+}
+
+.sweep {
+  display: none;
+  width: var(--reach, 200vw);
+  background: conic-gradient(
+    transparent 270deg,
+    color-mix(in srgb, var(--color-primary) 5%, transparent) 300deg,
+    color-mix(in srgb, var(--color-primary) 20%, transparent) 346deg,
+    color-mix(in srgb, var(--color-accent) 50%, transparent) 359.6deg,
+    transparent 360deg
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    black 26%,
+    rgb(0 0 0 / 0.55) 60%,
+    transparent 98%
+  );
+  opacity: 0.7;
+  animation: turn 9s linear infinite;
+}
+
+.sweeping {
+  display: block;
+}
+
+.echoes {
+  --echo: var(--color-accent);
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  transition:
+    opacity 0.5s,
+    display 0.5s;
+  transition-behavior: allow-discrete;
+}
+
+.heard {
+  display: block;
+  opacity: 1;
+}
+
+@starting-style {
+  .heard {
+    opacity: 0;
+  }
+}
+
+.echo {
+  width: var(--reach, 200vw);
+  opacity: 0;
+}
+
+.outward .echo,
+.delivered .echo {
+  background: radial-gradient(
+    closest-side,
+    transparent 84%,
+    color-mix(in srgb, var(--echo) 4%, transparent) 89%,
+    color-mix(in srgb, var(--echo) 12%, transparent) 94%,
+    color-mix(in srgb, var(--echo) 28%, transparent) 98%,
+    color-mix(in srgb, var(--echo) 60%, transparent) 99.6%,
+    transparent 100%
+  );
+}
+
+.inward .echo,
+.hurried .echo {
+  background: radial-gradient(
+    closest-side,
+    transparent 85.6%,
+    color-mix(in srgb, var(--echo) 60%, transparent) 86%,
+    color-mix(in srgb, var(--echo) 28%, transparent) 87.6%,
+    color-mix(in srgb, var(--echo) 12%, transparent) 91.4%,
+    color-mix(in srgb, var(--echo) 4%, transparent) 95.8%,
+    transparent 100%
+  );
+}
+
+.outward .echo {
+  animation: echo-out 7s linear infinite;
+}
+
+.outward .echo:last-child {
+  animation-delay: 3.5s;
+}
+
+.inward .echo {
+  animation: echo-in 5s linear infinite;
+}
+
+.inward .echo:last-child {
+  animation-delay: -2.5s;
+}
+
+.hurried .echo {
+  animation: echo-in 1.8s linear infinite;
+}
+
+.hurried .echo:last-child {
+  animation-delay: -0.9s;
+}
+
+.delivered {
+  --echo: var(--color-success);
+}
+
+.delivered .echo:first-child {
+  animation: echo-out 2.4s linear both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    scale: 0.84;
+  }
+}
+
+@keyframes echo-out {
+  0% {
+    scale: calc(var(--near, 0.1) * 0.94);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.5, 1);
+  }
+  12% {
+    opacity: 0.82;
+  }
+  28% {
+    opacity: 0.42;
+  }
+  52% {
+    opacity: 0.12;
+  }
+  76%,
+  100% {
+    opacity: 0;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes echo-in {
+  0% {
+    scale: 1.163;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  24% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.12;
+  }
+  72% {
+    opacity: 0.42;
+  }
+  88% {
+    opacity: 0.82;
+  }
+  100% {
+    scale: calc(var(--near, 0.1) * 1.093);
+    opacity: 1;
+  }
+}
