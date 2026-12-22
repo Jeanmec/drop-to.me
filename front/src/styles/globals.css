@@ -1,10 +1,21 @@
 @import "tailwindcss";
 
+@custom-variant short (@media (height < 42.5rem));
+
+@property --progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @theme static {
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-display: var(--font-poppins), var(--font-jakarta), sans-serif;
 
   --color-ground: #060b16;
+  --color-well: #060d1b;
+  --color-disc: #0c1930;
+  --color-eclipse: #020409;
   --color-panel: #101c33;
   --color-raised: #1a2b49;
   --color-raised-hover: #243b63;
@@ -15,6 +26,7 @@
   --color-primary-hover: #58b1ea;
   --color-on-primary: #04101f;
   --color-accent: #8fd0ff;
+  --color-flare: #ffffff;
   --color-success: #5fd3a0;
   --color-on-success: #04130c;
   --color-alert: #ff8a7a;
@@ -22,13 +34,48 @@
   --color-line-strong: rgb(143 208 255 / 0.34);
   --color-scrim: rgb(2 5 10 / 0.66);
 
+  --text-micro: 0.71875rem;
   --text-caption: 0.8125rem;
   --text-label: 0.9375rem;
   --text-lead: 1.0625rem;
+  --text-title: clamp(3rem, 10.6svh, 5.75rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.028em;
+  --text-title-phone: min(2.75rem, 11.6vw);
+  --text-title-phone--line-height: 1.04;
+  --text-title-phone--letter-spacing: -0.028em;
 
+  --spacing-headline: clamp(1.125rem, 5.4svh, 3.625rem);
   --spacing-gutter: clamp(1.25rem, 6vw, 6rem);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
 
   --shadow-float: 0 4px 12px rgb(0 0 0 / 0.4);
+  --stroke-width-thin: 1.7;
+  --ease-settle: cubic-bezier(0.2, 0.85, 0.25, 1);
+
+  --animate-patience: elapse 15s;
+  --animate-peer-wait: elapse 60s;
+  --animate-sent: elapse 3.4s;
+  --animate-farewell: elapse 1.4s;
+  --animate-refuse: refuse 0.36s linear;
+
+  @keyframes elapse {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes refuse {
+    20% {
+      translate: -7px 0;
+    }
+    50% {
+      translate: 6px 0;
+    }
+    80% {
+      translate: -3px 0;
+    }
+  }
 }
 
 html {
