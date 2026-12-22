@@ -9,7 +9,7 @@ const subscribe = (onChange: () => void): (() => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-const readIsPhoneWidth = (): boolean =>
+export const readIsPhoneWidth = (): boolean =>
   window.matchMedia(PHONE_WIDTH_QUERY).matches;
 
 export function useIsPhoneWidth(): boolean {
