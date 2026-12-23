@@ -1,0 +1,329 @@
+.host {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--hub-top) - var(--hub) / 2);
+  left: calc(50% - var(--hub) / 2);
+  width: var(--hub);
+  height: var(--hub);
+}
+
+.body {
+  --glow: var(--color-primary);
+  position: absolute;
+  inset: 0;
+  transition: --progress 0.3s linear;
+  animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.crown {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.calling {
+  animation: beat-out 3.5s infinite;
+}
+
+.receiving {
+  animation: beat-in 2.5s infinite;
+}
+
+.awaiting {
+  animation: beat-hurried 0.9s infinite;
+}
+
+.delivered {
+  animation: beat-delivered 2.4s;
+}
+
+.corona {
+  position: absolute;
+  inset: -34%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 98%, transparent) 52deg,
+    color-mix(in srgb, var(--glow) 60%, transparent) 122deg,
+    color-mix(in srgb, var(--glow) 14%, transparent) 200deg,
+    color-mix(in srgb, var(--color-accent) 72%, transparent) 292deg,
+    transparent
+  );
+  filter: blur(calc(var(--hub) * 0.085));
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 44%,
+    black 50%,
+    black 68%,
+    transparent 100%
+  );
+  transition:
+    opacity 0.3s,
+    scale 0.3s;
+  animation: turn 16s linear infinite;
+}
+
+.button {
+  --rim: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --rim-width: 1px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 44%,
+    var(--color-ground) 54%,
+    var(--color-eclipse) 100%
+  );
+  box-shadow:
+    inset 0 0 0 var(--rim-width) var(--rim),
+    inset 0 -12px 30px color-mix(in srgb, var(--glow) 24%, transparent);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s;
+}
+
+.button:focus-visible {
+  outline-offset: 6px;
+}
+
+.open .button:active {
+  --rim: var(--color-accent);
+  --rim-width: 3px;
+}
+
+.sent {
+  --glow: var(--color-success);
+}
+
+.dropping .button {
+  scale: 1.1;
+}
+
+.dropping .corona {
+  scale: 1.12;
+}
+
+.busy .button {
+  cursor: default;
+}
+
+.busy .corona {
+  opacity: 0.35;
+}
+
+.alone .button {
+  background: color-mix(in srgb, var(--color-disc) 55%, transparent);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--color-muted) 42%, transparent);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.alone .corona,
+.linking .corona {
+  opacity: 0;
+}
+
+.linking .button {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-accent) 24%, transparent);
+  cursor: progress;
+}
+
+@media (hover: hover) and (width >= 48rem) {
+  .open .button:hover {
+    --rim: var(--color-accent);
+  }
+
+  .open:hover .corona {
+    scale: 1.12;
+  }
+}
+
+.glyph {
+  width: calc(var(--hub) * 0.16);
+  height: calc(var(--hub) * 0.16);
+  color: var(--color-accent);
+  stroke-width: 1.6;
+}
+
+.alone .glyph {
+  color: var(--color-muted);
+}
+
+.tick {
+  width: calc(var(--hub) * 0.2);
+  height: calc(var(--hub) * 0.2);
+  color: var(--color-success);
+}
+
+.percent {
+  font-size: calc(var(--hub) * 0.2);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.hint {
+  min-height: 1lh;
+  max-width: calc(var(--hub) * 0.86);
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: min(13px, calc(var(--hub) * 0.095));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gauge,
+.bead {
+  position: absolute;
+  inset: -12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.gauge {
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-accent) calc(var(--progress) * 1turn),
+    color-mix(in srgb, var(--color-accent) 16%, transparent) 0
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 5px),
+    black calc(100% - 4px)
+  );
+}
+
+.bead {
+  rotate: calc(var(--progress) * 1turn);
+}
+
+.bead::after {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--color-flare);
+  content: "";
+}
+
+.busy .gauge,
+.busy .bead {
+  opacity: 1;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    display 0.3s;
+  transition-behavior: allow-discrete;
+  animation: turn 1.8s linear infinite;
+}
+
+.linking .orbit {
+  display: block;
+  opacity: 1;
+}
+
+.trail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(
+      0 0 3px color-mix(in srgb, var(--color-accent) 80%, transparent)
+    )
+    drop-shadow(
+      0 0 10px color-mix(in srgb, var(--color-primary) 90%, transparent)
+    );
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes beat-out {
+  0% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  14% {
+    scale: 1.1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  70%,
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes beat-in {
+  0%,
+  30% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.6, 1);
+  }
+  86% {
+    scale: 1.1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.8, 0.3);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes beat-hurried {
+  0% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.6, 1);
+  }
+  70% {
+    scale: 1.1;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.8, 0.3);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes beat-delivered {
+  0% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  14% {
+    scale: 1.14;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  70%,
+  100% {
+    scale: 1;
+  }
+}
