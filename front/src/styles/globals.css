@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant short (@media (height < 42.5rem));
+@custom-variant with-toast (:root:has([data-sonner-toast]) &);
 
 @property --progress {
   syntax: "<number>";
@@ -38,6 +39,12 @@
   --text-caption: 0.8125rem;
   --text-label: 0.9375rem;
   --text-lead: 1.0625rem;
+  --text-heading: clamp(1.75rem, 3.3vw, 2.5rem);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.02em;
+  --text-figure: clamp(1.75rem, 3vw, 2.375rem);
+  --text-figure--line-height: 1.1;
+  --text-figure--letter-spacing: -0.025em;
   --text-title: clamp(3rem, 10.6svh, 5.75rem);
   --text-title--line-height: 1.04;
   --text-title--letter-spacing: -0.028em;
@@ -47,9 +54,13 @@
 
   --spacing-headline: clamp(1.125rem, 5.4svh, 3.625rem);
   --spacing-gutter: clamp(1.25rem, 6vw, 6rem);
+  --spacing-band: clamp(3rem, 9svh, 5.25rem);
   --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-tab-inset: max(0.75rem, calc(var(--spacing-safe-bottom) - 0.5rem));
+  --spacing-tab-bar: calc(4.5rem + var(--spacing-tab-inset));
 
   --shadow-float: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-sheet: 0 8px 24px rgb(0 0 0 / 0.45);
   --stroke-width-thin: 1.7;
   --ease-settle: cubic-bezier(0.2, 0.85, 0.25, 1);
 
@@ -91,6 +102,12 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: calc(var(--spacing-tab-bar) + 1rem);
+  }
 }
 
 @layer base {
