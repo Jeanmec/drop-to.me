@@ -1,0 +1,219 @@
+.spot {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  width: var(--disc);
+  height: var(--disc);
+  transition: --progress 0.3s linear;
+  animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.spot::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-accent);
+  content: "";
+  animation: burst 0.9s ease-out both;
+}
+
+.disc {
+  --rim: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: var(--color-disc);
+  box-shadow: 0 0 0 1.5px var(--rim);
+}
+
+.icon {
+  width: 46%;
+  height: 46%;
+  stroke-width: var(--stroke-width-thin);
+}
+
+.linking .disc {
+  --rim: color-mix(in srgb, var(--color-muted) 50%, transparent);
+  color: var(--color-muted);
+  animation: breathe 1.3s ease-in-out infinite;
+}
+
+.left .disc {
+  --rim: var(--color-alert);
+}
+
+.gauge,
+.pending {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  opacity: 0;
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 3.5px),
+    black calc(100% - 3px)
+  );
+}
+
+.gauge {
+  background: conic-gradient(
+    var(--color-accent) calc(var(--progress) * 1turn),
+    color-mix(in srgb, var(--color-accent) 20%, transparent) 0
+  );
+  transition: opacity 0.25s;
+}
+
+.busy .gauge,
+.sent .gauge {
+  opacity: 1;
+}
+
+.sent .gauge {
+  background: var(--color-success);
+}
+
+.pending {
+  background: conic-gradient(transparent 55%, var(--color-accent) 100%);
+}
+
+.choosing .pending {
+  opacity: 1;
+  animation: turn 1.2s linear infinite;
+}
+
+.badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: var(--color-on-success);
+  animation: badge-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.leaving {
+  opacity: 0;
+  transition: opacity 0.9s 0.5s;
+}
+
+.link {
+  position: absolute;
+  z-index: 3;
+  height: 40px;
+  margin-top: -20px;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  left: 36px;
+  height: 1px;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.delivered {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-success);
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+}
+
+.inward {
+  scale: -1 1;
+}
+
+.streak {
+  position: absolute;
+  top: calc(50% - 1.7px);
+  right: 100%;
+  width: var(--streak);
+  height: 3.4px;
+  filter: drop-shadow(
+      0 0 3px color-mix(in srgb, var(--color-accent) 80%, transparent)
+    )
+    drop-shadow(
+      0 0 10px color-mix(in srgb, var(--color-primary) 90%, transparent)
+    );
+  animation: stream 1.4s linear infinite;
+}
+
+.streak::before {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 45%, transparent) 50%,
+    var(--color-accent) 85%,
+    var(--color-flare)
+  );
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  content: "";
+}
+
+.count {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--hub-top) + var(--hub) / 2 + 30px);
+  right: 0;
+  left: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes badge-in {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes stream {
+  to {
+    translate: calc(var(--span) + var(--streak)) 0;
+  }
+}
