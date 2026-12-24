@@ -85,9 +85,7 @@
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.2s;
+  transition: scale 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* react-dropzone waits forever for the dragleave of an element removed mid-drag */
