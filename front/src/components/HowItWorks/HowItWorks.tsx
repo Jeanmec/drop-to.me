@@ -40,13 +40,16 @@ export default function HowItWorks() {
         <ol className={styles.steps}>
           {STEPS.map(({ icon: StepIcon, text }, index) => (
             <li key={text} className={styles.step}>
-              <span
-                data-step
-                className={clsx(styles.disc, arc && styles.reached)}
-                style={{ "--arrival": arc?.arrivalShares[index] }}
-                aria-hidden
-              >
+              <span data-step className={styles.disc} aria-hidden>
                 <StepIcon className={clsx(styles.icon, "stroke-thin")} />
+                {arc && (
+                  <span
+                    className={styles.flash}
+                    style={{ "--arrival": arc.arrivalShares[index] }}
+                  >
+                    <StepIcon className={clsx(styles.icon, "stroke-thin")} />
+                  </span>
+                )}
               </span>
               <p className="max-md:text-lead max-w-75 text-lg text-balance max-md:max-w-none">
                 {text}

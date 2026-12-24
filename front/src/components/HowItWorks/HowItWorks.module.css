@@ -82,7 +82,7 @@
 
 .disc {
   --size: 64px;
-  --rim: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--size);
@@ -90,12 +90,21 @@
   margin-bottom: 20px;
   border-radius: 50%;
   background: var(--color-disc);
-  box-shadow: 0 0 0 1.5px var(--rim);
+  box-shadow: 0 0 0 1.5px
+    color-mix(in srgb, var(--color-accent) 60%, transparent);
   color: var(--color-accent);
 }
 
-.reached {
-  animation: reach var(--cycle) linear infinite;
+.flash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1.5px var(--color-accent);
+  color: var(--color-on-primary);
+  animation: flash var(--cycle) linear infinite;
   animation-delay: calc(var(--arrival) * var(--cycle) - var(--cycle));
 }
 
@@ -166,22 +175,9 @@
   }
 }
 
-@keyframes reach {
-  0% {
-    background: var(--color-accent);
-    box-shadow: 0 0 0 1.5px var(--color-accent);
-    color: var(--color-on-primary);
-  }
-  8.79% {
-    color: var(--color-on-primary);
-  }
-  8.8% {
-    color: var(--color-accent);
-  }
+@keyframes flash {
   16%,
   100% {
-    background: var(--color-disc);
-    box-shadow: 0 0 0 1.5px var(--rim);
-    color: var(--color-accent);
+    opacity: 0;
   }
 }
