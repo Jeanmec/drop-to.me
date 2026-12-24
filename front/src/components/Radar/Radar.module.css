@@ -40,10 +40,6 @@
   animation: ring-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
-.lit {
-  stroke-width: 1.5px;
-}
-
 .light {
   position: absolute;
   z-index: 2;
