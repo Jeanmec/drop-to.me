@@ -1,143 +1,77 @@
-# 📦 Backend [Drop-to.me](https://drop-to.me/)
+# Backend
 
-This project is developed in **TypeScript** using the **NestJS** framework.  
-It groups browsers into rooms, passes on the public keys they exchange, issues their relay tokens and keeps anonymous statistics in **PostgreSQL**.  
-All client communication is handled via **Socket.IO** (WebSocket).
+The server of [drop-to.me](https://drop-to.me), written with NestJS. It groups browsers into rooms, passes on the public keys they exchange, signs the tokens the [relay](../relay/README.md) asks for and keeps the statistics in PostgreSQL. Browsers talk to it over Socket.IO. Files and messages do not go through it.
 
-## 🚀 Prerequisites
+## Setup
 
-- Node.js 20 or later (the Docker images use 22)
-- Yarn 1 (the repository is a Yarn workspace)
-- PostgreSQL
-- or Docker
+You need Node.js 20 or later (the Docker images use 22), Yarn 1 and PostgreSQL. From the repository root:
 
-## ⚙️ Installation
-
-Install the dependencies of the whole workspace, from the repository root:
-
-```
+```sh
 yarn install
+cp back/.env.example back/.env
 ```
 
-## 🛠 Environment Variables Configuration
+| Variable | Use |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. The server does not start without it. |
+| `RELAY_AUTH_SECRET` | Secret shared with the relay, used to sign its tokens. The server does not start without it. |
+| `IP_HASH_SECRET` | Key of the hash that turns a public IP address into a room. Without it, the server draws a new key at each start. |
+| `CORS_ACCEPTED_ORIGINS` | Origin allowed to call the HTTP routes. Without it, every origin is refused. |
+| `PORT` | Listening port, 3000 by default. |
+| `NODE_ENV` | Set to `production`, it stops TypeORM from changing the tables at startup. |
 
-An `.env.example` file is provided. Copy it to create your `.env` file:
+The server reads these variables from its environment. Nx and Docker Compose load `back/.env` for it, but a bare `node` command does not.
 
+## Run
+
+For development, from the repository root:
+
+```sh
+yarn dev:back
 ```
-cp .env.example .env
+
+For production, build the server, then start it with the variables set in its environment:
+
+```sh
+yarn build:back
+node back/dist/main
 ```
 
-Fill in the environment variables with your values:
+With Docker Compose, from `back/`:
 
-```env
-DATABASE_URL=postgres://user:postgres@xxx:5432/xxx
-
-IP_HASH_SECRET=xxx
-
-CORS_ACCEPTED_ORIGINS=http://localhost:3001
-
-RELAY_AUTH_SECRET=xxx
+```sh
+docker compose up --build
 ```
 
-The variables are read from the environment of the process: Docker Compose loads `.env`, a bare `node` or `nest` command does not.
+With Docker alone, from the repository root, because the image also builds `libs/shared`:
 
-### Environment Variables Explanation
+```sh
+docker build -f back/Dockerfile -t droptome-back .
+docker run --env-file back/.env -p 3000:3000 droptome-back
+```
 
-- **DATABASE_URL**  
-  Configures the PostgreSQL database connection.  
-  The stored data includes:
+## Database
 
-  - Number of connections
-  - Number of file transfers
-  - Total size of transferred files
-  - Number of messages sent  
-    Note: The actual content of the messages or files is NOT stored in the database.
+TypeORM creates the tables from the entities in `src/stats/entities` when the server starts. With `NODE_ENV=production` it leaves the database alone, so a new database needs one start without that value.
 
-- **IP_HASH_SECRET**  
-  Secret key used to derive the default room of a network from its public IP address. Without it a random secret is drawn at each start.
-
-- **CORS_ACCEPTED_ORIGINS**  
-  Defines the accepted origins for standard HTTP CORS requests.
-
-- **RELAY_AUTH_SECRET**  
-  Secret shared with the relay (`relay/`). The server signs with it the relay token, valid for one minute, that each browser of a room asks for when it opens a link. The server does not start without it.
-
-- **PORT** (optional)  
-  Port the server listens on, 3000 by default.
-
-- **NODE_ENV** (optional)  
-  When set to `production`, TypeORM no longer synchronises the tables with the entities at startup.
-
-## 🗄 Database schema
-
-The tables are created by TypeORM from the entities of `src/stats/entities`.
-
-That synchronisation does not convert a column whose type changes in an entity: it drops the column and adds it again. On a table that already has rows the server then fails to start, logging `Unable to connect to the database`.
-
-Alter the column in the database before starting the new version. A database created while `fileSize` was an `integer` needs:
+If the type of a column has changed, TypeORM drops the column and adds it again. When the table already has rows, the server then fails to start and logs `Unable to connect to the database`. Alter the column by hand before you start the new version. For example, a database created while `fileSize` was an `integer` needs:
 
 ```sql
 ALTER TABLE file_transfers ALTER COLUMN "fileSize" TYPE bigint;
 ```
 
-## 📡 Relay
+## Rooms
 
-Browsers send their files and messages through the [relay](../relay/README.md), which only sees what they encrypted.
+A browser joins the room of its network, identified by an HMAC of its public IP address, or the room of a six-character code. Rooms and peer IDs stay in memory. After a restart they are empty, and the browsers join again by themselves.
 
-A browser asks the server for a token when it opens a link: the expiry time in epoch milliseconds, one minute ahead, a dot, and the base64url HMAC-SHA256 of that expiry under `RELAY_AUTH_SECRET`. The relay checks it with the same secret. The front names the relay in `NEXT_PUBLIC_RELAY_URL`.
+Android freezes a page left behind its file picker. When a browser times out while its user is choosing a file, the server keeps its place in the room for five minutes.
 
-## ▶️ Run the Project
+## Relay tokens
 
-From the repository root, development mode:
+A browser that is in a room asks for a token each time it opens a link. The token is the expiry time in epoch milliseconds, one minute ahead, followed by a dot and the base64url HMAC-SHA256 of that expiry under `RELAY_AUTH_SECRET`. The relay checks it with the same secret.
 
-```
-yarn dev:back
-```
+## Source folders
 
-Production mode:
-
-```
-yarn build:back
-node back/dist/main
-```
-
-## 🐳 Running with Docker
-
-This project includes Docker support for easy deployment.
-
-### Using Docker Compose
-
-To start the project with Docker Compose:
-
-```bash
-docker-compose -f docker-compose.yml up
-```
-
-This will start the backend with the configuration from your `.env` file. The build context is the repository root, since the image also builds `libs/shared`.
-
-### Using Docker directly
-
-To run only the backend with Docker:
-
-```bash
-docker run --env-file .env -p 3000:3000 droptome-back
-```
-
-**Note:**
-
-- Port 3000 is used for the NestJS backend (Socket.IO: rooms, key exchange and statistics)
-
-## 🗂 Project Structure
-
-- src/signal/ : Socket.IO gateway (rooms, key exchange), peer ID ownership, places held during a file selection and relay tokens
-- src/stats/ : statistics entities and service
-- src/database/ : database connection
-- .env : Local environment variables
-- .env.example : Example configuration
-
-## 🧩 Services Used
-
-- NestJS : TypeScript backend framework
-- Socket.IO : Real-time communication over WebSocket
-- PostgreSQL : Relational database
-- TypeORM : ORM for PostgreSQL
+- `src/signal`: Socket.IO gateway, peer ID ownership, held places and relay tokens
+- `src/stats`: statistics entities and service
+- `src/database`: PostgreSQL connection

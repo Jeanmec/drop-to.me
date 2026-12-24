@@ -1,89 +1,83 @@
 <p align="center">
-  <a href="https://drop-to.me" target="_blank">
+  <a href="https://drop-to.me">
     <img src="./front/public/favicon.svg" width="120" alt="Drop-to.me logo" />
   </a>
 </p>
 
 <h1 align="center">
-  <a href="https://drop-to.me/">Drop-to.me</a>
+  <a href="https://drop-to.me">Drop-to.me</a>
 </h1>
 
-<p align="center">Secure and anonymous file sharing and messaging, encrypted end to end.</p>
+Drop-to.me sends files and messages from one browser to another, without an account or anything to install.
 
-## What is DropToMe?
+Open [drop-to.me](https://drop-to.me) on two devices of the same network and they find each other. On different networks, type the same six-character room code on both devices. The code then becomes part of the address (`?room=XXXXXX`), so you can also invite someone by sending them the link.
 
-DropToMe lets users send files and messages between browsers with no account, no registration, and no data stored on any server. Everything is encrypted from one browser to the other: no server ever sees the content.
+Files and messages are encrypted in the browser that sends them and decrypted in the one that receives them. They go through a relay that cannot read them.
 
-## How It Works
+## How it works
 
-1. **You open the app** — the browser draws a random peer ID and connects to the server over Socket.IO.
-2. **You join a room** — either automatically (users on the same public IP are grouped together) or manually via a 6-character room code.
-3. **The server introduces peers** — Socket.IO tells each browser which peer IDs are in the room, and passes on the public keys two browsers exchange.
-4. **Browsers link up** — each pair derives a secret key from those public keys, then opens a WebSocket to the relay, which pairs the two connections.
-5. **Files and messages flow through the relay** — encrypted by the browsers themselves, so the relay cannot read them. The server is not involved.
+1. The browser draws a random peer ID and connects to the backend over Socket.IO. The backend puts it in the room of its public IP address, or in the one whose code it gives.
+2. The backend tells the browsers of a room who else is there and passes on the public keys they exchange.
+3. Each pair of browsers derives its encryption keys from those public keys (ECDH P-256, then AES-GCM). Both then open a WebSocket to the relay with a token signed by the backend.
+4. The relay matches the two connections and forwards every frame. Files travel in 16 KiB chunks that the receiver acknowledges.
 
-```
-┌───────────┐      Socket.IO: rooms, keys      ┌───────────┐
-│ Browser A │◄────────────────────────────────►│  Server   │
-└─────┬─────┘                                  └─────▲─────┘
-      │                                              │
-      │ WebSocket                          Socket.IO │
-      │ encrypted files, messages        rooms, keys │
-      ▼                                              ▼
-┌───────────┐    WebSocket: encrypted files,   ┌───────────┐
-│   Relay   │◄──────────── messages ──────────►│ Browser B │
-└───────────┘                                  └───────────┘
+```mermaid
+flowchart LR
+  A[Browser A] <-->|rooms, public keys| B[Backend]
+  B <-->|rooms, public keys| C[Browser B]
+  A <-->|encrypted files and messages| R[Relay]
+  R <-->|encrypted files and messages| C
 ```
 
-**Socket.IO** is used only for: joining/leaving rooms, discovering other peers, passing on the public keys of each link, and anonymous statistics.
-**The relay** carries all the actual data: files (chunked in 16 KB pieces), chat messages, and acknowledgements.
+## What is stored
 
-## Key Features
+The backend saves one row in PostgreSQL for each connection, chat message and file transfer, with its date and, for a transfer, its size. The statistics on the site are the totals of those rows.
 
-- **No account required** — open the link and start sharing.
-- **End-to-end encrypted transfers** — files and messages go through a relay that cannot read them.
-- **Automatic room grouping** — users on the same network are placed in the same room automatically (based on a hashed IP, no actual IP is shared).
-- **Room codes** — create or join a room with a 6-character code. Shareable via URL (`?room=XXXXXX`).
-- **Chunked file transfer** — large files are split into 16 KB chunks with progress tracking and acknowledgements.
-- **Real-time chat** — text messaging alongside file sharing, over the same encrypted link.
-- **Reconnection handling** — automatic reconnection with user feedback.
-- **Anonymous statistics** — the server tracks aggregate counters only (number of connections, transfers, total size, messages). No content is ever stored.
+It never receives the files, their names or the text of the messages. It does not save IP addresses either: the room of a network is a keyed hash of its public address, kept in memory with the list of connected browsers.
 
-## Architecture
+## Repository
 
-This is an Nx monorepo with Yarn workspaces, containing four packages:
+This is an Nx monorepo with Yarn workspaces.
 
-| Package | Stack | Role |
-|---------|-------|------|
-| **`front/`** | Next.js 15 (static export), React 19, TypeScript | UI, encryption, relay links, Socket.IO client |
-| **`back/`** | NestJS 11, TypeScript | Socket.IO gateway (rooms, key exchange), statistics API |
-| **`relay/`** | Node.js, ws, TypeScript | WebSocket relay that carries the encrypted exchange of two browsers |
-| **`libs/shared/`** | TypeScript | Socket.IO and relay contracts shared by the packages, room code utilities |
+| Folder | Contents |
+| --- | --- |
+| [`front`](./front/README.md) | The site, built with Next.js 15 and exported as static files |
+| [`back`](./back/README.md) | The NestJS 11 server: rooms, key exchange, relay tokens and statistics |
+| [`relay`](./relay/README.md) | The WebSocket server that connects two browsers |
+| `libs/shared` | The types of the Socket.IO events and of the relay, and the rules for room codes |
 
-### Backend services
+## Run it locally
 
-| Service | Purpose |
-|---------|---------|
-| **NestJS** (port 3000) | Socket.IO gateway for rooms, key exchange and anonymous stats. Room membership and peer ID ownership tokens only live in its memory |
-| **PostgreSQL** | Stores aggregate statistics only (connection count, transfer count, total size, message count) |
+You need Node.js 20 or later, Yarn 1 and a PostgreSQL database.
 
-### What the server stores
+```sh
+yarn install
+cp back/.env.example back/.env
+cp front/.env.example front/.env
+cp relay/.env.example relay/.env
+```
 
-| Stored | Not stored |
-|--------|------------|
-| Number of connections | File contents |
-| Number of file transfers | Message contents |
-| Total bytes transferred | User identity |
-| Number of messages sent | IP addresses (only hashed for room grouping) |
+In `back/.env`, point `DATABASE_URL` at an empty database: the backend creates its tables when it starts. Use the same `RELAY_AUTH_SECRET` in `back/.env` and `relay/.env`.
 
-## Getting Started
+Start the backend first. It takes port 3000, so Next.js moves the site to port 3001, the origin that `back/.env.example` allows.
 
-For setup instructions, environment variables, and deployment:
+```sh
+yarn dev:back
+```
 
-- [Backend README](./back/README.md)
-- [Frontend README](./front/README.md)
-- [Relay README](./relay/README.md)
+In a second terminal, start the relay:
+
+```sh
+yarn build:relay
+yarn nx start relay
+```
+
+In a third one, start the site, then open `http://localhost:3001` in two tabs:
+
+```sh
+yarn dev:front
+```
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT](./LICENSE)
