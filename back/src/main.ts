@@ -10,7 +10,7 @@ async function bootstrap() {
   const corsOrigin = process.env.CORS_ACCEPTED_ORIGINS;
   if (!corsOrigin) {
     logger.warn(
-      'CORS_ACCEPTED_ORIGINS is not set — CORS will reject all origins',
+      'CORS_ACCEPTED_ORIGINS is not set: CORS will reject all origins',
     );
   }
 

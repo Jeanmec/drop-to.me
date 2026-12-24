@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 const secret = process.env.IP_HASH_SECRET;
 if (!secret) {
   new Logger('IpUtils').warn(
-    'IP_HASH_SECRET is not set — using a random secret (will change on restart)',
+    'IP_HASH_SECRET is not set: using a random secret (will change on restart)',
   );
 }
 const resolvedSecret = secret || crypto.randomBytes(32).toString('hex');
