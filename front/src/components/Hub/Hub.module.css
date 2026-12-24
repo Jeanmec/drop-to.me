@@ -90,6 +90,11 @@
     box-shadow 0.2s;
 }
 
+/* react-dropzone waits forever for the dragleave of an element removed mid-drag */
+.button > * {
+  pointer-events: none;
+}
+
 .button:focus-visible {
   outline-offset: 6px;
 }
