@@ -18,12 +18,12 @@ export default function StatisticItem({
   unit,
 }: StatisticItemProps) {
   return (
-    <div className="relative flex flex-col-reverse pl-12 max-md:flex-row max-md:items-center max-md:justify-between max-md:pl-9.5">
+    <div className="relative flex flex-col pl-12 max-md:flex-row max-md:items-center max-md:justify-between max-md:pl-9.5">
       <dt className="text-body text-label">
         <StatisticIcon className="text-accent stroke-thin absolute top-1/2 left-0 size-8 -translate-y-1/2 max-md:size-6" />
         {title}
       </dt>
-      <dd className="font-display text-figure font-semibold whitespace-nowrap tabular-nums max-md:text-2xl">
+      <dd className="font-display text-figure -my-1.25 font-semibold whitespace-nowrap tabular-nums max-md:text-2xl">
         <NumberFlow
           spinTiming={{ duration: SPIN_DURATION_MS }}
           value={value}
