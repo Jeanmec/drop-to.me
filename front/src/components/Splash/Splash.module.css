@@ -1,0 +1,288 @@
+.splash {
+  --beat: 1.1s;
+  /* a cycle lasts two beats and ends when the light reaches the device */
+  --reaches-own: calc(-1.22 * var(--beat));
+  --reaches-other: calc(-0.22 * var(--beat));
+  --reduction: 0.3;
+  --other-height: 22cqh;
+  --other-width: calc(var(--other-height) * 0.485);
+  --path: calc(16cqw - 36px);
+  --streak: 110px;
+  container-type: size;
+  /* stays hidden where animations are turned off: the light that opens it never arrives */
+  visibility: hidden;
+  animation: show 1s infinite;
+}
+
+.device {
+  --pixel: 1px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  animation: appear 0.25s linear;
+}
+
+.device::before,
+.device::after {
+  position: absolute;
+  content: "";
+}
+
+.device::before {
+  inset: 0;
+  border: calc(2 * var(--pixel)) solid var(--color-muted);
+  border-radius: calc(var(--corner) * var(--pixel));
+}
+
+.device::after {
+  inset: auto var(--bar-inset) calc(var(--bar-bottom) * var(--pixel));
+  height: calc(2 * var(--pixel));
+  border-radius: var(--pixel);
+  background: var(--color-muted);
+}
+
+.own {
+  --pixel: calc(1px / var(--reduction));
+  --arrival: var(--reaches-own);
+  --corner: 12;
+  --bar-inset: -10%;
+  --bar-bottom: -14;
+  translate: calc(var(--other-width) / 2 + 6.5cqw) -4cqh;
+  scale: var(--reduction);
+}
+
+.other {
+  --arrival: var(--reaches-other);
+  --corner: 16;
+  --bar-inset: 36%;
+  --bar-bottom: 9;
+  width: var(--other-width);
+  height: var(--other-height);
+  translate: -24.5cqw 14px;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  animation: shine calc(2 * var(--beat)) var(--arrival) linear infinite;
+}
+
+.screen {
+  position: absolute;
+  inset: calc(6 * var(--pixel));
+  border-radius: calc((var(--corner) - 5) * var(--pixel));
+}
+
+.other .screen {
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-primary) 80%, transparent),
+      color-mix(in srgb, var(--color-primary) 34%, transparent) 70%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent)
+    ),
+    var(--color-screen);
+}
+
+.own .screen {
+  background: radial-gradient(
+    circle calc(var(--hub) * 2.6) at 50% var(--hub-top),
+    color-mix(in srgb, var(--color-primary) 50%, transparent) 18%,
+    color-mix(in srgb, var(--color-primary) 24%, transparent) 42%,
+    color-mix(in srgb, var(--color-primary) 7%, transparent) 74%,
+    transparent
+  );
+}
+
+.own .screen::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-screen);
+  content: "";
+}
+
+.hub {
+  --glow: var(--color-primary);
+  composes: host from "../Hub/Hub.module.css";
+}
+
+.corona {
+  composes: corona from "../Hub/Hub.module.css";
+}
+
+.moon {
+  --rim-width: var(--pixel);
+  composes: button from "../Hub/Hub.module.css";
+}
+
+.name {
+  animation: appear 0.3s calc(0.58 * var(--beat)) linear backwards;
+}
+
+.path {
+  position: absolute;
+  inset: 0;
+  width: var(--path);
+  height: 40px;
+  margin: auto;
+  overflow: clip;
+  translate: calc(var(--other-width) / 2 - 16.5cqw) 14px;
+}
+
+.incoming,
+.returning {
+  position: absolute;
+  inset: 0;
+}
+
+.incoming {
+  --arrival: var(--reaches-own);
+}
+
+.returning {
+  --arrival: var(--reaches-other);
+  scale: -1 1;
+}
+
+.streak {
+  composes: streak from "../Peers/Peers.module.css";
+  top: calc(50% - 2.4px);
+  right: calc(100% + 14px);
+  height: 4.8px;
+  animation: cross calc(2 * var(--beat)) var(--arrival) infinite;
+}
+
+@media (width >= 48rem) and (pointer: coarse) {
+  .own {
+    --corner: 18;
+    --bar-inset: 40%;
+    --bar-bottom: 9;
+    translate: calc(var(--other-width) / 2 + 6.5cqw) calc(14px - 4cqh);
+  }
+}
+
+@media (width < 48rem) {
+  .splash {
+    --reduction: 0.37;
+    --other-width: 36cqw;
+    --other-height: calc(var(--other-width) * 0.63);
+    --path: 84px;
+    --streak: 60px;
+  }
+
+  .own {
+    --corner: 22;
+    --bar-inset: 36%;
+    --bar-bottom: 9;
+    translate: 0 calc(var(--other-height) / 2 + 64px);
+  }
+
+  .other {
+    --corner: 9;
+    --bar-inset: -12%;
+    --bar-bottom: -12;
+    translate: 0 calc(-18.5cqh - 64px);
+  }
+
+  .path {
+    rotate: 90deg;
+    translate: 0 calc(var(--other-height) / 2 - 18.5cqh + 6px);
+  }
+}
+
+.opening {
+  pointer-events: none;
+}
+
+.opening .night {
+  animation: vanish 0.3s 0.42s linear forwards;
+}
+
+.opening .other,
+.opening .path {
+  animation: vanish 0.18s linear forwards;
+}
+
+.opening .own {
+  animation: enlarge 0.62s cubic-bezier(0.55, 0, 0.15, 1) forwards;
+}
+
+.opening .own::before,
+.opening .own::after {
+  animation: vanish 0.2s 0.3s linear forwards;
+}
+
+.opening .own .light {
+  animation:
+    shine calc(2 * var(--beat)) var(--arrival) linear infinite,
+    dissolve 0.64s linear forwards;
+}
+
+.opening .own .screen::before {
+  animation: vanish 0.4s linear forwards;
+}
+
+@keyframes show {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes enlarge {
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes shine {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  34%,
+  89% {
+    opacity: 0;
+  }
+  96%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* without a 0% keyframe, it starts from the level of light left by "shine" */
+@keyframes dissolve {
+  20%,
+  47% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes cross {
+  0%,
+  70% {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+  100% {
+    translate: calc(var(--path) + var(--streak) + 28px) 0;
+  }
+}

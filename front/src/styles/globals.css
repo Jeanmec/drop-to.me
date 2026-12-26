@@ -2,6 +2,7 @@
 
 @custom-variant short (@media (height < 42.5rem));
 @custom-variant with-toast (:root:has([data-sonner-toast]) &);
+@custom-variant splash-opening (:root:has([data-splash="OPENING"]) &);
 
 @property --progress {
   syntax: "<number>";
@@ -17,6 +18,7 @@
   --color-well: #060d1b;
   --color-disc: #0c1930;
   --color-eclipse: #020409;
+  --color-screen: #0d2140;
   --color-panel: #101c33;
   --color-raised: #1a2b49;
   --color-raised-hover: #243b63;

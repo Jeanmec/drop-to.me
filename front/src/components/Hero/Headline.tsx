@@ -11,7 +11,7 @@ export default function Headline({ children }: HeadlineProps) {
     <div className="pt-headline absolute inset-x-5 top-0 mx-auto max-w-190 text-center">
       <h1
         data-avoid
-        className="font-display text-title max-md:text-title-phone max-md:with-toast:opacity-0 mx-auto w-fit font-extrabold whitespace-nowrap transition-opacity"
+        className="font-display text-title max-md:text-title-phone max-md:with-toast:opacity-0 splash-opening:invisible mx-auto w-fit font-extrabold whitespace-nowrap transition-opacity"
       >
         <QuietZone>{env.NEXT_PUBLIC_WEBSITE_NAME}</QuietZone>
       </h1>

@@ -2,6 +2,7 @@ import FileTransfer from "@/components/Forms/FileTransfer/FileTransfer";
 import HomeNavigation from "@/components/Navigation/HomeNavigation";
 import PeerOrbit from "@/components/Peers/PeerOrbit";
 import RadarField from "@/components/Radar/RadarField";
+import Splash from "@/components/Splash/Splash";
 import { useHubMode } from "@/hooks/useHubMode";
 import { usePeerOrbit } from "@/hooks/usePeerOrbit";
 import { useRadarFrame } from "@/hooks/useRadarFrame";
@@ -37,6 +38,7 @@ export default function Hero() {
         aria-hidden
         className="h-tab-bar pointer-events-none absolute inset-x-0 bottom-0 md:hidden"
       />
+      <Splash />
     </RadarField>
   );
 }
