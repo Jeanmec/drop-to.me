@@ -3,7 +3,6 @@ import type { TRadarFrame } from "@/types/radar.t";
 import { countRings, ringRadius } from "@/utils/radar.utils";
 import styles from "./Radar.module.css";
 
-const RING_ENTRANCE_STEP_MS = 36;
 const FARTHEST_OPACITY = 0.05;
 const NEAREST_OPACITY_GAIN = 0.27;
 const OPACITY_FALLOFF = 1.7;
@@ -39,10 +38,7 @@ export default function RadarRings({
           cx={frame.center.x}
           cy={frame.center.y}
           r={ringRadius(frame, ring)}
-          style={{
-            opacity: opacityOf(ring),
-            animationDelay: `${ring * RING_ENTRANCE_STEP_MS}ms`,
-          }}
+          style={{ opacity: opacityOf(ring) }}
         />
       ))}
     </svg>
