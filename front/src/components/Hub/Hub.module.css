@@ -37,6 +37,10 @@
   animation: beat-delivered 2.4s;
 }
 
+:root:has([data-splash]) .crown {
+  animation-play-state: paused;
+}
+
 .corona {
   position: absolute;
   inset: -34%;

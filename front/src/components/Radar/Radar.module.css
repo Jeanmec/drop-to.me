@@ -188,6 +188,10 @@
   animation: echo-out 2.4s linear both;
 }
 
+.field:has([data-splash]) .echo {
+  animation-play-state: paused;
+}
+
 @keyframes appear {
   from {
     opacity: 0;
