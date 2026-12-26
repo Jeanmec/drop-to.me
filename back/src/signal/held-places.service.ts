@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-const HELD_PLACE_TTL_MS = 5 * 60 * 1000;
+const HELD_PLACE_TTL_MS = 2 * 60 * 1000;
 
 interface HeldPlace {
   peerId: string;

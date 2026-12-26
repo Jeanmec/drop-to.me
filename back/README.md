@@ -64,7 +64,7 @@ ALTER TABLE file_transfers ALTER COLUMN "fileSize" TYPE bigint;
 
 A browser joins the room of its network, identified by an HMAC of its public IP address, or the room of a six-character code. Rooms and peer IDs stay in memory. After a restart they are empty, and the browsers join again by themselves.
 
-Android freezes a page left behind its file picker. When a browser times out while its user is choosing a file, the server keeps its place in the room for five minutes.
+Android freezes a page left behind its file picker. When a browser times out while its user is choosing a file, the server keeps its place in the room for two minutes.
 
 ## Relay tokens
 
