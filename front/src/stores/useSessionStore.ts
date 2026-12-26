@@ -60,6 +60,9 @@ export const useSessionStore = create<SessionStore>((set) => ({
   markBrowserUnsupported: () => set({ isBrowserUnsupported: true }),
 }));
 
+export const selectIsConnectionSettled = (state: SessionStore): boolean =>
+  state.isRoomJoined || state.failedAttempts > 0 || state.isBrowserUnsupported;
+
 export const selectIsReconnecting = (state: SessionStore): boolean =>
   state.hasConnected && !state.isSocketConnected;
 
