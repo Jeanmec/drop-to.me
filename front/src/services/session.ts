@@ -24,6 +24,7 @@ import { usePeersStore } from "@/stores/usePeersStore";
 import { useRoomStore } from "@/stores/useRoomStore";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useStatsStore } from "@/stores/useStatsStore";
+import type { TRoomSocket } from "@/types/socket.t";
 
 const DEFAULT_ROOM_KEY = "default";
 // back gateway: pingInterval 10 s + pingTimeout 10 s
@@ -32,6 +33,7 @@ const PING_DEADLINE_MS = 25_000;
 let lastJoin: TJoinRoom | null = null;
 let announcedRoom: string | null | undefined;
 let lastPingAt = Date.now();
+let isChoosingFile = false;
 
 const handlePeerJoined = (peerId: string): void => {
   if (peerId === SELF_PEER_ID) {
@@ -40,7 +42,6 @@ const handlePeerJoined = (peerId: string): void => {
   // a peer that rejoins the room may have lost its end of the link without notice
   closeConnectionTo(peerId);
   usePeersStore.getState().addTargetPeer(peerId);
-  usePeersStore.getState().updatePeer(peerId, { isChoosingFile: false });
   connectTo(peerId);
 };
 
@@ -87,6 +88,10 @@ const handleJoinSuccess = ({ peers, ip, roomCode }: TJoinSuccess): void => {
   }
 };
 
+const emitJoin = (socket: TRoomSocket, join: TJoinRoom): void => {
+  socket.emit(SocketEvent.JOIN_ROOM, { ...join, isChoosingFile });
+};
+
 // If roomCode is null, the backend falls back to hashed IP as room ID.
 const joinRoom = (roomCode: string | null): void => {
   lastJoin = roomCode
@@ -97,7 +102,7 @@ const joinRoom = (roomCode: string | null): void => {
   const socket = getSocket();
   // an emit buffered before "connect" is flushed with it and doubles the join handleConnect replays
   if (socket?.connected) {
-    socket.emit(SocketEvent.JOIN_ROOM, lastJoin);
+    emitJoin(socket, lastJoin);
   }
 };
 
@@ -123,6 +128,14 @@ export const refreshSession = (): void => {
   }
 };
 
+export const announceFileChoice = (isChoosing: boolean): void => {
+  isChoosingFile = isChoosing;
+  const socket = getSocket();
+  if (socket?.connected) {
+    socket.emit(SocketEvent.CHOOSE_FILE, isChoosing);
+  }
+};
+
 export const startSession = (): (() => void) => {
   const { setSocketConnected, recordFailedAttempt, markBrowserUnsupported } =
     useSessionStore.getState();
@@ -133,7 +146,7 @@ export const startSession = (): (() => void) => {
     setSocketConnected(true);
     lastPingAt = Date.now();
     if (lastJoin) {
-      socket.emit(SocketEvent.JOIN_ROOM, lastJoin);
+      emitJoin(socket, lastJoin);
     }
     void loadStatistics();
   };

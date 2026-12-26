@@ -30,8 +30,6 @@ import { getHashedIp, extractIp } from 'src/utils/ip.utils';
 interface SocketData {
   roomId?: string;
   peerId?: string;
-  isChoosingFile?: boolean;
-  hasTimedOut?: boolean;
 }
 
 type RoomServer = Server<
@@ -71,6 +69,7 @@ const isValidJoin = ({ peerId, token, roomCode }: TJoinRoom): boolean =>
 })
 export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(SignalGateway.name);
+  private readonly choosingPeerIds = new Set<string>();
   private server: RoomServer;
 
   constructor(
@@ -85,9 +84,6 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   async handleConnection(client: RoomSocket): Promise<void> {
-    client.on('disconnecting', (reason) => {
-      client.data.hasTimedOut = reason === 'ping timeout';
-    });
     client.conn.on('heartbeat', () => void this.announceExpiredPlaces());
 
     try {
@@ -119,6 +115,7 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
 
       const { peerId } = data;
+      this.setChoosingFile(peerId, data.isChoosingFile === true);
       const roomCode =
         data.roomCode === undefined ? null : normalizeRoomCode(data.roomCode);
       const roomId = roomCode
@@ -135,17 +132,23 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       const peerIds = await this.getPeerIds(roomId);
       this.server.to(roomId).emit(SocketEvent.PEER_JOINED, peerId);
+      socket.to(roomId).emit(SocketEvent.PEER_CHOOSING_FILE, {
+        peerId,
+        isChoosing: this.choosingPeerIds.has(peerId),
+      });
       socket.emit(SocketEvent.JOIN_SUCCESS, {
         peers: peerIds.filter((id) => id !== peerId),
         ip: extractIp(socket.request),
         roomCode,
       });
-      this.heldPlaces.listPeerIds(roomId).forEach((heldPeerId) => {
-        socket.emit(SocketEvent.PEER_CHOOSING_FILE, {
-          peerId: heldPeerId,
-          isChoosing: true,
+      peerIds
+        .filter((id) => id !== peerId && this.choosingPeerIds.has(id))
+        .forEach((choosingPeerId) => {
+          socket.emit(SocketEvent.PEER_CHOOSING_FILE, {
+            peerId: choosingPeerId,
+            isChoosing: true,
+          });
         });
-      });
     } catch (error) {
       this.logger.error(
         `handleJoinRoom failed for ${socket.id}`,
@@ -190,13 +193,15 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
 
       this.peerClaims.release(peerId);
-      if (roomId) {
-        // a page frozen behind its file picker answers no ping: its place waits for it
-        if (socket.data.isChoosingFile && socket.data.hasTimedOut) {
-          this.heldPlaces.hold(peerId, roomId);
-        }
-        await this.announceIfPeerLeft(roomId, peerId);
+      if (!roomId || (await this.getPeerIds(roomId)).includes(peerId)) {
+        return;
       }
+      // a page left behind its file picker gets frozen or cut off: its place waits for it
+      if (this.choosingPeerIds.has(peerId)) {
+        this.heldPlaces.hold(peerId, roomId);
+        return;
+      }
+      this.server.to(roomId).emit(SocketEvent.PEER_LEFT, peerId);
     } catch (error) {
       this.logger.error(
         `handleDisconnect failed for ${socket.id}`,
@@ -246,14 +251,17 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() socket: RoomSocket,
   ): void {
     const { roomId, peerId } = socket.data;
-    if (!roomId || !peerId || typeof isChoosing !== 'boolean') {
+    if (!peerId || typeof isChoosing !== 'boolean') {
       return;
     }
 
-    socket.data.isChoosingFile = isChoosing;
-    socket
-      .to(roomId)
-      .emit(SocketEvent.PEER_CHOOSING_FILE, { peerId, isChoosing });
+    // a choice made before the join completes is announced with it
+    this.setChoosingFile(peerId, isChoosing);
+    if (roomId) {
+      socket
+        .to(roomId)
+        .emit(SocketEvent.PEER_CHOOSING_FILE, { peerId, isChoosing });
+    }
   }
 
   // a returned null sends no acknowledgement: a socket outside a room gets no answer
@@ -291,6 +299,7 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private async announceExpiredPlaces(): Promise<void> {
     try {
       for (const { roomId, peerId } of this.heldPlaces.takeExpired()) {
+        this.choosingPeerIds.delete(peerId);
         await this.announceIfPeerLeft(roomId, peerId);
       }
     } catch (error) {
@@ -318,6 +327,14 @@ export class SignalGateway implements OnGatewayConnection, OnGatewayDisconnect {
       .map((socket) => socket.data.peerId)
       .filter((peerId) => peerId !== undefined);
     return [...new Set([...peerIds, ...this.heldPlaces.listPeerIds(roomId)])];
+  }
+
+  private setChoosingFile(peerId: string, isChoosing: boolean): void {
+    if (isChoosing) {
+      this.choosingPeerIds.add(peerId);
+    } else {
+      this.choosingPeerIds.delete(peerId);
+    }
   }
 
   private broadcastStatUpdate(update: TStatUpdate): void {

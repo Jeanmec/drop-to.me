@@ -2,8 +2,7 @@ import GlobalFileDropzone from "@/components/Forms/FileTransfer/GlobalFileDropzo
 import InputFile from "@/components/Forms/FileTransfer/InputFile";
 import Hub from "@/components/Hub/Hub";
 import { useScreenWakeLock } from "@/hooks/useScreenWakeLock";
-import { refreshSession } from "@/services/session";
-import { announceFileChoice } from "@/services/socketService";
+import { announceFileChoice, refreshSession } from "@/services/session";
 import { sendFiles } from "@/services/transferService";
 import { useAutoDownloadStore } from "@/stores/useAutoDownloadStore";
 import { usePeersStore } from "@/stores/usePeersStore";

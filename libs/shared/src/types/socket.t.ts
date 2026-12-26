@@ -20,6 +20,7 @@ export type TJoinRoom = {
   // proves on a rejoin that the peer id belongs to this browser
   token: string;
   roomCode?: string;
+  isChoosingFile?: boolean;
 };
 
 export type TJoinSuccess = {
