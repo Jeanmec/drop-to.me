@@ -6,6 +6,7 @@ import { DeviceKind } from "@/types/device.t";
 enum OperatingSystem {
   MAC_OS = "Mac OS",
   CHROMIUM_OS = "Chromium OS",
+  ANDROID = "Android",
 }
 
 enum HandheldType {
@@ -69,6 +70,9 @@ const kindOf = (type: string | undefined): DeviceKind => {
       return DeviceKind.COMPUTER;
   }
 };
+
+export const isAndroid = (userAgent: string): boolean =>
+  new UAParser(userAgent).getOS().name === OperatingSystem.ANDROID;
 
 // "Safari on iOS"
 export const describeSoftware = ({ browser, system }: TDevice): string =>

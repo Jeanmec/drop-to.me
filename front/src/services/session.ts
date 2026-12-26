@@ -25,6 +25,7 @@ import { useRoomStore } from "@/stores/useRoomStore";
 import { useSessionStore } from "@/stores/useSessionStore";
 import { useStatsStore } from "@/stores/useStatsStore";
 import type { TRoomSocket } from "@/types/socket.t";
+import { isAndroid } from "@/utils/device.utils";
 
 const DEFAULT_ROOM_KEY = "default";
 // back gateway: pingInterval 10 s + pingTimeout 10 s
@@ -128,7 +129,11 @@ export const refreshSession = (): void => {
   }
 };
 
+// only Android cuts a page off while its file picker is open
 export const announceFileChoice = (isChoosing: boolean): void => {
+  if (!isAndroid(navigator.userAgent)) {
+    return;
+  }
   isChoosingFile = isChoosing;
   const socket = getSocket();
   if (socket?.connected) {
